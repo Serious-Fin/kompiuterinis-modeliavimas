@@ -202,23 +202,46 @@ Match the leading bits. If two rows match, use the more specific one. IPv4 entri
 | `Anycast`            | Uses unicast addresses. Routing sends traffic to one of several hosts, so the prefix alone cannot identify it.    |
 
 # ASNs
-ASN is related to ISP?
-ASN - Autonomous System Number
+
+- **ISP (Internet Service Provider)** – an organization providing Internet connectivity.
+- **AS (Autonomous System)** – a collection of IP networks operating under a common routing policy.
+- **ASN (Autonomous System Number)** – a number identifying an autonomous system.
+- **IP prefix** – a range of IP addresses that can be announced by an AS.
+
 AS (Autonomous System) - is a single entity that administers a set of public and private routers (and other hardware, like, switches, servers). Our requests pass through those routers when going from point A to point B.
 
-AS Numbers:
+ASN ranges:
 - Initially 16-bit (2-byte) numbers. Range: 1 - 65535
 - From 2007 switched to 32-bit (4-byte) numbers. Range: 65536 - 4'294'967'295
+
+ASN range purposes:
+- `0` - reserved
+- `1-65534` - Original 16-bit space, including special-purpose ranges
+- `64496-64511` - Documentation and examples
+- `64512-65534` - Private use
+- `65535` - Reserved
+- `65536-65551` - Documentation and examples
+- `4200000000-4294967294` - Private use
+- `4294967295`- Reserved
 
 AS Numbers are:
 - Public - always unique. Identify agencies that administer the AS
 - Private (64512 - 65534) - rarely used, essentially an implementation detail
 
 To register an ASN you need to submit an application to Regional Internet Registries (RIRs):
-- RIPE NCC (Europe)
-- ARIN (North America)
+- RIPE NCC (Europe, Middle East, Central Asia)
+- ARIN (North America, Caribbean)
 - APNIC (Asia-Pacific)
+- AFRINIC (Africa)
+- LACNIC (Latin America, Caribbean)
 
+IP address allocation:
+1. IANA (Internet Assigned Numbers Authority)
+2. RIR (Regional Internet Registry)
+3. ISP/LIR (Internet Service Provider/Local Internet Registry)
+4. Customer
+
+Types of AS:
 1. Stub ASN - self-servicing AS. They provide no transit, no traffic passes through them. They also connect to ISP upstream.
 ![[Pasted image 20261229133255.png]]
 2. Multihomed ASN - doesn't provide transit, doesn't contribute to overall internet communication. Usually provided for larger companies (as compared to Stub AS). Connects to multiple ISPs.
@@ -233,10 +256,52 @@ BGP uses `AS_PATH` that looks like `789 456 123`. Which means `AS789 -> AS456 ->
 Also `NEXT_HOP` is used
 
 ## Border Gateway Protocol (BGP)
-Routes packets between ASs (ISPs).
+It is policy-based path-vector routing protocol operating over TCP port 179. Routes packets between ASs.
 
 It uses path vector protocol (alternative is link-stake protocol, when a single node knows the whole layout of the network). Distance-vector protocol is only concerned with passing packet to next (closest) node.
 
 BGP selects the "best" path that is:
 - Shortest path
 - If that path meets the policy (for example, a plane avoids certain airspaces even if it is the shortest path).
+
+## Practical ASN
+
+Questions that different layers answer:
+
+| Concept       | Question it answers                                               | Example for `154.18.197.35`        |
+| ------------- | ----------------------------------------------------------------- | ---------------------------------- |
+| IP allocation | which organization received this address space?                   | `154.18.0.0/16` Cogent             |
+| IP assignment | which customer or organization was assigned a particular portion? | `154.18.196.0/23` Ping Networks PH |
+| Original ASN  | Which AS currently originates the route?                          | `AS142271`                         |
+| BGP prefix    | Which advertised network contains this IP?                        | `154.18.197.0/24`                  |
+| Geolocation   | Where might the IP currently be used?                             | US                                 |
+| Clocking CIDR | Which addresses should our firewall block?                        | -                                  |
+
+ASN lookup commands:
+
+| Command            | Meaning                                                                     |
+| ------------------ | --------------------------------------------------------------------------- |
+| `asn -n IP`        | ASN, BGP prefix, organization, country and reputation without path tracing. |
+| `asn AS123`        | AS information and announced prefixes.                                      |
+| `whois IP`         | Address allocation and registration information.                            |
+| `dig -x IP +short` | Reverse DNS lookup (PTR record).                                            |
+**WHOIS fields:** `inetnum` - allocated range, `netname` - network name, `org` - organization, `origin` - origin ASN, `route` - registered prefix, `abuse-c` - abuse contact.
+
+### CIDR (Classless Inter-Domain Routing) & blocking
+
+IPv4 address count = `2^(32-prefix length)`
+
+| CIDR | /32 | /30 | /28 | /26 | /24 | /20  | /16   |
+| ---- | --- | --- | --- | --- | --- | ---- | ----- |
+| IPs  | 1   | 4   | 16  | 64  | 256 | 4096 | 65536 |
+
+- **Longest prefix match** - most specific matching route wins (`/24` over `/16`).
+- Block smallest justified range. Single IP `/32` (IPv6 `/128`), widespread subnet abuse may justify `/24`.
+- Consider report count, recency, independent sources, abusive neighbors and collateral damage.
+- Same ASN/country doesn't imply same attacker. WHOIS contacts aren't necessarily IP users.
+
+### BGP security
+
+- **BGP hijacking** – unauthorized prefix announcement, potentially redirecting traffic.
+- **Route leak** – propagation of routes beyond intended routing policy.
+- **RPKI** – verifies whether an ASN is authorized to announce a prefix using Route Origin Authorizations (ROAs). States: Valid, Invalid, NotFound.
