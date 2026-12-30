@@ -10,6 +10,16 @@ Resources from course page at VMA:
 	- [Database of Vulnerabilities](https://vuldb.com/)
 - Communities:
 	- [Free and Open Software Security Community](https://owasp.org/)
+- Articles and papers:
+	- [ENISA CYBERSECURITY THREAT LANDSCAPE METHODOLOGY](https://www.enisa.europa.eu/sites/default/files/publications/ENISA%20CTL%20Methodology%20RECAST.pdf)
+	- [NATO's Hybrid Flanks](https://emokymai.vu.lt/pluginfile.php/136173/mod_resource/content/1/Jacobs_Lasconjarias.pdf)
+	- [Russia's Hybrid Warfare](https://emokymai.vu.lt/pluginfile.php/136174/mod_resource/content/1/Reisinger_Golts.pdf)
+	- [Understanding Cyberwarfare](https://emokymai.vu.lt/pluginfile.php/136117/mod_resource/content/0/Understanding-Cyberwarfare.pdf)
+	- [The 2008 Russian Cyber-Campaign Against Georgia](https://emokymai.vu.lt/pluginfile.php/136116/mod_resource/content/0/SIT_SHAKARIAN-RussiaCyber-MilRev.pdf)
+	- [Interagency Cooperation on Cyber Security: The Estonian Model](https://emokymai.vu.lt/pluginfile.php/136177/mod_resource/content/1/Estonia_Cybersecurity%20Management.pdf)
+	- [The Menace of Unreality: How the Kremlin Weaponizes Information, Culture and Money](https://emokymai.vu.lt/pluginfile.php/136176/mod_resource/content/1/The_Menace_of_Unreality_Final.pdf)
+	- [Report on Cyber Crisis Cooperation and Management](https://emokymai.vu.lt/pluginfile.php/136178/mod_resource/content/1/Report%20on%20Cyber%20Crisis%20Cooperation%20and%20Management.pdf)
+	- 
 
 ## Commands from tips and tricks page
 | **Linux directory map** | Meaning |
@@ -305,3 +315,75 @@ IPv4 address count = `2^(32-prefix length)`
 - **BGP hijacking** – unauthorized prefix announcement, potentially redirecting traffic.
 - **Route leak** – propagation of routes beyond intended routing policy.
 - **RPKI** – verifies whether an ASN is authorized to announce a prefix using Route Origin Authorizations (ROAs). States: Valid, Invalid, NotFound.
+
+# TLP (Traffic Light Protocol) v2.0
+Used to indicate the sharing boundaries to be applied by the recipients
+**FIRST (Forum of Incident Response and Security Teams)** is an international cybersecurity organization, which defines how sensitive information may be shared and with whom.
+
+- `TLP:RED` - Individual recipients only (e.g. meeting attendees). No further disclosure due to significant risks to privacy, reputation or operations.
+- `TLP:AMBER+STRICT` - Sharing restricted to members of the recipient’s own organization, strictly on a need-to-know basis.
+- `TLP:AMBER` - Sharing permitted within the recipient’s organization and its clients, only on a need-to-know basis to protect them and prevent further harm.
+- `TLP:GREEN` - Sharing permitted with peers and partner organizations within the community, but never through public channels. Defaults to the cybersecurity/defense community if unspecified.
+- `TLP:CLEAR` - Information carries minimal or no foreseeable risk of misuse. May be shared publicly without restriction, subject to standard copyright rules.
+
+# Threat Intelligence (TI)
+| Abbreviation | Meaning                                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| CTI          | Cyber Threat Intelligence - analyzed threat information used for detection, prevention and adversary emulation. |
+| IOC          | Indicator of Compromise - observable evidence of compromise, e.g. IPs, domains, file hashes, registry entries.  |
+| TTP          | Tactics, Techniques and Procedures - describes adversary behaviour.                                             |
+| APT          | Advanced Persistent Threat - sophisticated adversary maintaining long-term access to a target.                  |
+| ISAC         | Information Sharing and Analysis Center - organization sharing threat intelligence within a sector.             |
+| CERT         | Computer Emergency Response Team                                                                                |
+| RRT          | Rapid Reaction Team                                                                                             |
+| C2 / C&C     | Command and Control - communication with compromised systems.                                                   |
+
+**TTP breakdown:**
+- **Tactic** – WHY? Goal (Credential Access).
+- **Technique** – HOW? Method (Keylogging).
+- **Procedure** – Specific implementation of a technique by an adversary.
+IOCs are generally easier for attackers to change than TTPs.
+
+### Frameworks
+- **MITRE ATT&CK** (Adversarial Tactics, Techniques and Common Knowledge) - knowledge base categorizing adversary behavior. Navigator visualizes mapped techniques.
+- **TIBER-EU** - Threat Intelligence-Based Ethical Red Teaming, European framework for testing cyber resilience.
+- **OST Map** - visualizes relationships between threat actors and TTPs.
+- **TTP mapping** - assigning known adversary techniques to attack phases for detection or adversary emulation.
+
+### Lockheed Martin Cyber Kill Chain
+
+| Phase                    | Purpose / example                             |
+| ------------------------ | --------------------------------------------- |
+| 1. Reconnaissance        | Gather information about target.              |
+| 2. Weaponization         | Prepare malicious payload.                    |
+| 3. Delivery              | Deliver payload, e.g. phishing email.         |
+| 4. Exploitation          | Trigger vulnerability or malicious execution. |
+| 5. Installation          | Establish foothold and persistence.           |
+| 6. Command & Control     | Communicate with compromised systems.         |
+| 7. Actions on Objectives | Achieve goal, e.g. data exfiltration.         |
+
+**Kill Chain** describes attack stages chronologically. **MITRE ATT&CK** categorizes adversary behaviour without requiring a fixed sequence.
+
+## Reconnaissance
+**Reconnaissance** – gathering information about a target to understand its infrastructure, technologies and potential attack surface.
+
+**OSINT (Open-Source Intelligence)** – intelligence derived from publicly available information.
+
+|Type|Description|
+|---|---|
+|Passive|No interaction with target infrastructure. Uses existing third-party data, archives and public records.|
+|Semi-passive|Third-party services perform checks against the target on your behalf (lecturer's terminology).|
+|Active|Direct interaction with target infrastructure, e.g. port scanning. Potentially detectable and logged.|
+DNS and email infrastructure:
+
+|Record|Purpose|
+|---|---|
+|**A / AAAA**|Maps a domain name to an IPv4 (A) or IPv6 (AAAA) address. Tells your computer which IP address to connect to when visiting a website.|
+|**CNAME**|Canonical Name – creates an alias for another domain name. For example, `shop.example.com` points to `example.com`, allowing both to share the same destination without duplicating IP records.|
+|**MX**|Mail Exchange – specifies which mail servers receive emails addressed to the domain (e.g. `user@example.com`). Multiple servers can be specified for redundancy, with lower priority numbers tried first.|
+|**NS**|Name Server – specifies which DNS servers are responsible for providing the official (authoritative) DNS records of a domain. Can reveal which DNS provider an organization uses.|
+|**TXT**|Text Record – stores arbitrary text associated with a domain. Commonly used to prove domain ownership to third-party services and publish email security policies.|
+|**SPF**|Sender Policy Framework – lists servers authorized to send emails on behalf of a domain. Receiving servers check whether the sender's IP is authorized by the envelope sender's domain.|
+|**DKIM**|DomainKeys Identified Mail – outgoing emails are digitally signed using a private key. The recipient retrieves the public key from DNS to verify the signature and detect modifications to signed content.|
+|**DMARC**|Domain-based Message Authentication, Reporting and Conformance – checks whether SPF or DKIM passes and aligns with the visible sender's domain. Specifies what to do on failure: `none` (monitor), `quarantine` (spam folder), `reject` (refuse delivery).|
+Stopped at "analyze HTTP headers"
